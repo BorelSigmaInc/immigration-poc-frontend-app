@@ -31,8 +31,13 @@
                         </div>
                         <span class="text-xl font-bold text-gray-900">Immigration POC</span>
                     </div>
-                    <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
-                        AI-Powered Analysis
+                    <div class="flex space-x-2">
+                        <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                            Demo Mode
+                        </div>
+                        <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                            AI-Powered Analysis
+                        </div>
                     </div>
                 </div>
             </div>
@@ -245,73 +250,20 @@
             submitBtn.classList.add('opacity-75');
 
             try {
-                let response;
+                // Demo mode - simulate analysis without backend
+                const documentType = formData.get('documentType');
+                const documentContent = formData.get('documentContent');
+                const fileName = formData.get('file').name || 'Document Analysis';
                 
-                // Check if file is uploaded or content is pasted
-                if (formData.get('file').size > 0) {
-                    // File upload
-                    response = await fetch('https://your-backend-url.herokuapp.com/upload', {
-                        method: 'POST',
-                        body: formData
-                    });
-                } else if (formData.get('documentContent').trim()) {
-                    // Text content upload
-                    const content = formData.get('documentContent');
-                    const documentType = formData.get('documentType');
-                    const useCloudApis = formData.get('useCloudApis') === 'on';
-                    
-                    // Create a mock file for text content
-                    const blob = new Blob([content], { type: 'text/plain' });
-                    const file = new File([blob], `document_${documentType}.txt`, { type: 'text/plain' });
-                    
-                    const uploadData = new FormData();
-                    uploadData.append('file', file);
-                    uploadData.append('document_type', documentType);
-                    uploadData.append('use_cloud_apis', useCloudApis);
-                    
-                    response = await fetch('https://your-backend-url.herokuapp.com/upload', {
-                        method: 'POST',
-                        body: uploadData
-                    });
-                } else {
-                    throw new Error('Please upload a file or paste document content.');
-                }
-
-                const result = await response.json();
+                // Simulate processing delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
                 
-                if (result.success) {
-                    // Simulate analysis results for demo
-                    const mockAnalysis = {
-                        id: result.analysis_id || Date.now(),
-                        document_name: formData.get('file').name || 'Document Analysis',
-                        document_type: formData.get('documentType'),
-                        summary: "This document has been successfully analyzed using AI-powered immigration case analysis. Key issues have been identified and recommendations provided.",
-                        key_issues: [
-                            "Missing financial documentation",
-                            "Incomplete relationship evidence", 
-                            "Insufficient supporting documents",
-                            "Response deadline approaching"
-                        ],
-                        deadlines: "Response required within 87 days from the date of notice to avoid potential denial.",
-                        legal_citations: [
-                            "8 CFR 103.2(b)(8) - Evidence requirements for immigration petitions",
-                            "8 CFR 204.2(a)(1)(ii) - Evidence of bona fide marriage",
-                            "INA Section 204 - Immediate relative petitions"
-                        ],
-                        confidence_score: 87.5,
-                        status: "completed",
-                        recommendations: [
-                            "Gather all required financial documents",
-                            "Collect relationship evidence spanning the entire relationship",
-                            "Obtain certified translations of foreign documents",
-                            "Prepare comprehensive response package"
-                        ]
-                    };
-
-                    displayResults(mockAnalysis);
-                } else {
-                    throw new Error(result.message || 'Analysis failed');
-                }
+                // Generate demo analysis based on document type
+                const mockAnalysis = generateMockAnalysis(documentType, documentContent, fileName);
+                displayResults(mockAnalysis);
+                
+                // Show demo notice
+                showDemoNotice();
 
             } catch (error) {
                 alert('Error: ' + error.message);
@@ -443,6 +395,142 @@ RECOMMENDATIONS:
                     alert('Results copied to clipboard!');
                 });
             }
+        }
+
+        function generateMockAnalysis(documentType, content, fileName) {
+            const analyses = {
+                'rfe': {
+                    summary: "This Request for Evidence (RFE) document requires additional documentation to support your immigration petition. The USCIS has identified specific areas that need clarification.",
+                    key_issues: [
+                        "Missing financial documentation (tax returns, bank statements)",
+                        "Incomplete employment verification",
+                        "Insufficient evidence of bona fide relationship",
+                        "Missing birth certificates or translations"
+                    ],
+                    deadlines: "Response required within 87 days from the date of this notice to avoid potential denial.",
+                    legal_citations: [
+                        "8 CFR 103.2(b)(8) - Evidence requirements for immigration petitions",
+                        "8 CFR 204.2(a)(1)(ii) - Evidence of bona fide marriage",
+                        "INA Section 204 - Immediate relative petitions"
+                    ],
+                    confidence_score: 92.3,
+                    recommendations: [
+                        "Gather complete tax returns for the past 3 years",
+                        "Collect joint bank account statements",
+                        "Obtain certified translations of foreign documents",
+                        "Prepare comprehensive relationship timeline"
+                    ]
+                },
+                'noid': {
+                    summary: "This Notice of Intent to Deny (NOID) indicates USCIS's preliminary decision to deny your petition based on insufficient evidence. Immediate action is required.",
+                    key_issues: [
+                        "Insufficient evidence of bona fide marriage",
+                        "Missing joint financial documents",
+                        "Inadequate proof of cohabitation",
+                        "Inconsistent information in application"
+                    ],
+                    deadlines: "Response required within 30 days to avoid denial. This is a critical deadline.",
+                    legal_citations: [
+                        "8 CFR 204.2(a)(1)(ii) - Evidence of bona fide marriage",
+                        "8 CFR 103.2(b)(8) - Evidence requirements",
+                        "INA Section 204 - Immediate relative petitions"
+                    ],
+                    confidence_score: 88.7,
+                    recommendations: [
+                        "Gather extensive relationship evidence",
+                        "Collect joint utility bills and lease agreements",
+                        "Obtain affidavits from friends and family",
+                        "Prepare detailed response addressing each concern"
+                    ]
+                },
+                'legal_brief': {
+                    summary: "This legal brief has been analyzed for key arguments, case law citations, and procedural requirements. The analysis identifies strengths and potential areas for improvement.",
+                    key_issues: [
+                        "Missing relevant case law citations",
+                        "Insufficient factual analysis",
+                        "Weak legal arguments in certain sections",
+                        "Procedural requirements not fully addressed"
+                    ],
+                    deadlines: "Review and revision recommended before filing deadline.",
+                    legal_citations: [
+                        "Matter of O-J-O-, 21 I&N Dec. 381 (BIA 1996)",
+                        "Matter of Velarde-Pacheco, 23 I&N Dec. 253 (BIA 2002)",
+                        "8 CFR 1003.1(d)(3) - Board of Immigration Appeals procedures"
+                    ],
+                    confidence_score: 85.1,
+                    recommendations: [
+                        "Strengthen legal arguments with additional case law",
+                        "Provide more detailed factual analysis",
+                        "Address all procedural requirements",
+                        "Consider expert witness testimony"
+                    ]
+                },
+                'default': {
+                    summary: "This immigration document has been analyzed using AI-powered case analysis. Key issues and recommendations have been identified to help strengthen your case.",
+                    key_issues: [
+                        "Document completeness review needed",
+                        "Evidence gaps identified",
+                        "Timeline considerations",
+                        "Legal requirements verification"
+                    ],
+                    deadlines: "Review all deadlines and requirements carefully.",
+                    legal_citations: [
+                        "8 CFR 103.2(b)(8) - Evidence requirements",
+                        "INA Section 204 - Immigration petitions",
+                        "8 CFR 204.2 - Immediate relative petitions"
+                    ],
+                    confidence_score: 87.5,
+                    recommendations: [
+                        "Gather all required supporting documents",
+                        "Verify all information is accurate and complete",
+                        "Consider legal consultation",
+                        "Prepare comprehensive response package"
+                    ]
+                }
+            };
+
+            const analysis = analyses[documentType] || analyses['default'];
+            
+            return {
+                id: Date.now(),
+                document_name: fileName,
+                document_type: documentType,
+                summary: analysis.summary,
+                key_issues: analysis.key_issues,
+                deadlines: analysis.deadlines,
+                legal_citations: analysis.legal_citations,
+                confidence_score: analysis.confidence_score,
+                status: "completed",
+                recommendations: analysis.recommendations,
+                created_at: new Date().toISOString(),
+                completed_at: new Date().toISOString()
+            };
+        }
+
+        function showDemoNotice() {
+            // Create demo notice
+            const notice = document.createElement('div');
+            notice.className = 'fixed top-4 right-4 bg-blue-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm';
+            notice.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <svg class="w-5 h-5 text-blue-200 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <h4 class="font-semibold">Demo Mode</h4>
+                        <p class="text-sm text-blue-100 mt-1">This is a demonstration of the AI analysis. Connect to a real backend for live processing.</p>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notice);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notice.parentNode) {
+                    notice.parentNode.removeChild(notice);
+                }
+            }, 5000);
         }
     </script>
 </body>
